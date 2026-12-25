@@ -2,7 +2,24 @@
 
 用字根打字的輸入法，和[靈犀注音](https://github.com/0c-biggo/0c-ime)共用引擎與外殼的程式碼，但有自己的安裝檔、更新與設定程式。可以單獨安裝，也可以兩套都裝。第一版做倉頡三代與速成。
 
-狀態：評測完成。倉頡與速成在 Linux（Fcitx5、IBus）、Windows、macOS 上都已有試作，還沒有可以安裝的版本。
+狀態：公開測試版 0.9.8。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
+
+## 安裝
+
+| 系統 | 下載 |
+|---|---|
+| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.8/0c-zigen-0.9.8-windows-amd64-setup.exe) |
+| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.8/0c-zigen-0.9.8-macos-arm64.pkg) |
+| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.8/0c-zigen-0.9.8-macos-amd64.pkg) |
+| Linux（x64、ARM64；Fcitx5 或 IBus） | 在終端機執行下面這行 |
+
+```sh
+curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
+```
+
+裝好後開啟「靈犀字根設定」，在「總覽」按「加入」，選擇倉頡或速成，再切換到它就能打字。macOS 第一次加入時會詢問兩次，兩次都按「允許」。
+
+之後會自動更新。更新紀錄與所有檔案在 [Releases](https://github.com/0c-biggo/0c-zigen/releases)。
 
 ## 第一版做什麼
 
@@ -73,17 +90,6 @@
 引擎和靈犀注音共用同一套組字程式：一格可以放注音，也可以放字根碼，查詞、整句解碼、選定與回頭改字都不另寫。字根專屬的收碼規則放在自己的檔案。
 
 碼表資料包記錄：名稱、每個鍵的字根、最長碼數、取碼方式（完整碼，或取首尾碼）、碼對字的清單。速成由倉頡碼表取首尾碼產生，不另外維護。
-
-## 順序
-
-1. **評測**：完成，見[重跑評測](#重跑評測)。
-2. **引擎**：每個輸入框可以指定注音、倉頡或速成。靈犀注音的行為必須完全不變。已完成。
-3. **倉頡**：碼表資料包、查碼、猜錯碼。已完成。
-4. **速成**：整句組字、選定與回頭修改。已完成。
-5. **Linux 驗證**：Fcitx5 與 IBus 已接上，並用自動按鍵走過整套按鍵規則。之後再依熟悉倉頡、速成的人的意見調整。
-6. **其他平台**：Windows 與 macOS 已接上，用自動按鍵在真機走過同一套按鍵規則。
-7. **獨立安裝**：做成自己的安裝檔、更新與設定程式，並確認和靈犀注音裝在同一台電腦時互不影響。Linux 的安裝與更新已完成，Windows 與 macOS 進行中。
-8. **發布**：獨立發布，有自己的版本號。靈犀注音不會因此多出倉頡或速成。
 
 ## 完成標準
 
