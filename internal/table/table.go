@@ -6,6 +6,7 @@ import (
 	"cmp"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 	"unicode"
@@ -215,6 +216,11 @@ func (t *Table) Guess(code string, freq func(rune) float64) []rune {
 	return out
 }
 
+// symbol 判斷碼是 codes 的 r 是不是標點或符號。yyy 開頭全是符號，其中的蘇州碼子〡〢〣在 Unicode 也算漢字。
+func symbol(r rune, codes []string) bool {
+	return !unicode.Is(unicode.Han, r) || strings.HasPrefix(codes[0], "yyy")
+}
+
 // MaxMatches 是 Match 最多列出的字數。
 const MaxMatches = 50
 
@@ -236,8 +242,7 @@ func (t *Table) Match(pattern string, score func(rune) float64) []Found {
 	var out []Found
 	scores := map[rune]float64{} // 依前文算分較慢，每個字只算一次
 	for r, codes := range t.Codes {
-		// yyy 開頭全是符號，其中的蘇州碼子〡〢〣在 Unicode 也算漢字。
-		if !unicode.Is(unicode.Han, r) || strings.HasPrefix(codes[0], "yyy") {
+		if symbol(r, codes) {
 			continue
 		}
 		for _, c := range codes {
@@ -252,4 +257,41 @@ func (t *Table) Match(pattern string, score func(rune) float64) []Found {
 		return cmp.Or(cmp.Compare(scores[b.Char], scores[a.Char]), cmp.Compare(a.Char, b.Char))
 	})
 	return out[:min(len(out), MaxMatches)]
+}
+
+// MaxAhead 是 Ahead 最多列出的字數。
+const MaxAhead = 3
+
+// sureShare 是 Ahead 的第一個字要標示時，分數至少要超過的比例。
+const sureShare = .7
+
+// Ahead 在碼還沒打完時猜字：依 score 由高到低，列出碼以 code 開頭而且更長的漢字，最多 MaxAhead 個，不含 code 本身的字。
+// 碼表裡的標點與符號不列。score 可以是字頻，或 decode.Context 的 Next 依前文算的分數，不能是負的。
+//
+// sure 代表第一個字的分數超過所有碼以 code 開頭的字總和的七成，code 本身的字也算在內。
+func (t *Table) Ahead(code string, score func(rune) float64) (guesses []rune, sure bool) {
+	if code == "" {
+		return nil, false
+	}
+	scores := map[rune]float64{} // 依前文算分較慢，每個字只算一次
+	for r, codes := range t.Codes {
+		if symbol(r, codes) {
+			continue
+		}
+		if slices.ContainsFunc(codes, func(c string) bool { return strings.HasPrefix(c, code) }) {
+			scores[r] = score(r)
+			if !slices.Contains(codes, code) {
+				guesses = append(guesses, r)
+			}
+		}
+	}
+	slices.SortFunc(guesses, func(a, b rune) int {
+		return cmp.Or(cmp.Compare(scores[b], scores[a]), cmp.Compare(a, b))
+	})
+	total := 0.
+	for _, r := range slices.Sorted(maps.Keys(scores)) { // 固定相加的順序，結果才能重現
+		total += scores[r]
+	}
+	guesses = guesses[:min(len(guesses), MaxAhead)]
+	return guesses, len(guesses) > 0 && scores[guesses[0]] > sureShare*total
 }
