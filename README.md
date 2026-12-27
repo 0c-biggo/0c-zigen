@@ -2,15 +2,15 @@
 
 用字根打字的輸入法，和[靈犀注音](https://github.com/0c-biggo/0c-ime)共用引擎與外殼的程式碼，但有自己的安裝檔、更新與設定程式。可以單獨安裝，也可以兩套都裝。有倉頡、速成、行列、大易，也可以匯入嘸蝦米或其他輸入法的碼表。
 
-狀態：公開測試版 0.9.10。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
+狀態：公開測試版 0.9.11。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
 
 ## 安裝
 
 | 系統 | 下載 |
 |---|---|
-| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.10/0c-zigen-0.9.10-windows-amd64-setup.exe) |
-| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.10/0c-zigen-0.9.10-macos-arm64.pkg) |
-| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.10/0c-zigen-0.9.10-macos-amd64.pkg) |
+| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-windows-amd64-setup.exe) |
+| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-macos-arm64.pkg) |
+| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-macos-amd64.pkg) |
 | Linux（x64、ARM64；Fcitx5 或 IBus） | 在終端機執行下面這行 |
 
 ```sh
@@ -34,7 +34,15 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 
 打錯碼時會列出猜測的字，不會自動送出。速成也可以改成固定的候選順序，打完兩碼就按數字選字。
 
-不做：個人學習、中英混打、神經選字。
+靈犀字根沒有中英混打和神經選字。
+
+### 中文 Tab 補全
+
+六種輸入法都預設顯示中文補全提示。看到提示時按 Tab，速成會把字補進組字區，還可以繼續修改，按 Enter 送出。其他五種輸入法按 Tab 直接送出。如果已把 Tab 改成其他操作，按 → 也能接受補全。
+
+在「靈犀字根設定 → 我的詞彙」加入「明日科技」，用倉頡打 `ab` 看到「明」時，按 Tab 就能送出「明日科技」。六種輸入法共用一份清單，不用填字根碼。每個詞 2 到 32 個漢字，最多 200 個詞，可以拖曳排序。
+
+「選字 → 記住常用詞」預設開啟，會優先提示常用的詞，同碼字的候選順序不變。關閉後會暫停學習和使用紀錄，自己加的詞仍可補全。「我的詞彙 → 清除學習紀錄」會保留自訂詞。只想隱藏提示，可以關閉「選字 → 顯示中文補全提示」。
 
 ### 為什麼速成要整句組字
 
@@ -142,7 +150,7 @@ go run ./cmd/0c-zigen-rank -ime 0c-ime-0.9.4 句子.txt
 
 ### 中文 Tab 補全效果
 
-`0c-zigen-completion-eval` 在 Linux 或 macOS 透過 Unix socket 重播桌面引擎。請用已加入中文 Tab 補全的字根版引擎，0.9.10 的資料包仍可使用。評測只用暫存目錄，不連桌面服務，也不讀取日常使用的詞彙或學習紀錄。每次執行從空白紀錄開始。
+`0c-zigen-completion-eval` 在 Linux 或 macOS 透過 Unix socket 重播桌面引擎。請用靈犀字根 0.9.11 以上的引擎，0.9.10 的資料包仍可使用。評測只用暫存目錄，不連桌面服務，也不讀取日常使用的詞彙或學習紀錄。每次執行從空白紀錄開始。
 
 ```sh
 # 兩個路徑分別指向待測的引擎與解開的資料包
