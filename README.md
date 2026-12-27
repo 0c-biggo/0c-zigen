@@ -139,3 +139,51 @@ go run ./cmd/0c-zigen-rank -ime 0c-ime-0.9.4 句子.txt
 ```
 
 句子檔是 UTF-8 純文字，可以用自己的文章。標點、英文與數字當作句子的界線。上面的數字用 0c-ime 0.9.7 的資料；評測用的文章沒有放進這個 repo。bigram 的權重 0.9 在另外分出的一組文章上選定，沒有用測試的文章調整。`0c-zigen-rank` 比較倉頡依字頻與依前文排序的成績，沿用同一個權重。萬用字元預設每篇文章最多抽 5,000 字來量，上面的表格用 `-wildcards 50000` 量全部的字。
+
+### 中文 Tab 補全效果
+
+`0c-zigen-completion-eval` 在 Linux 或 macOS 透過 Unix socket 重播桌面引擎。請用已加入中文 Tab 補全的字根版引擎，0.9.10 的資料包仍可使用。評測只用暫存目錄，不連桌面服務，也不讀取日常使用的詞彙或學習紀錄。每次執行從空白紀錄開始。
+
+```sh
+# 兩個路徑分別指向待測的引擎與解開的資料包
+export ZIGEN_SERVER=/path/to/0c-zigen-server
+export ZIGEN_DATA=/path/to/data
+cases=cmd/0c-zigen-completion-eval/testdata
+
+# 一般補全，預設不學習
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" "$cases/builtin.jsonl"
+
+# 先正常輸入練習檔，評測時繼續學習
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" -train "$cases/train.jsonl" "$cases/builtin.jsonl"
+
+# 以指定的引擎跑整合測試
+go test -count=1 ./cmd/0c-zigen-completion-eval
+```
+
+案例檔為 UTF-8 JSON Lines，每一行是一個獨立輸入框，`target` 是完整送出文字，`keys` 是不用補全也能打出這段文字的按鍵。以下兩行可以直接放進同一個檔案。
+
+```jsonl
+{"kind":"cangjie","target":"謝謝","keys":["yrhhi","Space","yrhhi","Space"]}
+{"kind":"quick","target":"目前","keys":["butn","Enter"]}
+```
+
+- `kind` 支援 `quick`、`cangjie`、`array`、`dayi`、`lingmi` 和 `table`。後兩種用 `-tables 目錄` 指定匯入後的 `lingmi.bin` 或 `table.bin`。
+- 一串小寫字母、數字和符號會拆成逐鍵輸入。具名按鍵有 `Space`、`Enter`、方向鍵 `Up/Down/Left/Right`、`PageUp/PageDown` 和 `Backspace`。原始按鍵不要放 Tab。
+- `-words 詞表.txt` 指定最多 200 個自訂詞，每行 2 到 32 個漢字。單用 `-learn` 會按案例順序累積習慣。`-train 練習.jsonl` 會自動開啟學習，練習階段不接受補全也不計分。
+- 第一遍關閉提示，逐案核對完整送出文字。第二遍啟用提示，只有在提示剛好能完成整個目標而且可以省鍵時才接受。逐字輸入按 Tab，速成按 Tab 再按 Enter。兩遍都核對實際送出的文字和剩餘組字，有誤就指出檔案與行號並停止。
+- JSON 輸出分成 `total` 與 `by_kind`。`hint_accuracy` 是逐鍵看見的提示中能正好完成目標的比例，包含不省鍵的命中。`case_coverage` 是實際用補全省鍵的案例比例。`saved_keys` 是基準鍵數減實際鍵數，`saved_fraction` 是省下的比例。分母為零時回傳 0，原始筆數見 `counts`。
+
+內附案例用來驗證工具和引擎，未估計日常打字的平均表現。評測實際文章時，請把練習資料和評測資料分開，並固定同一份引擎、碼表、資料包和案例順序。
+
+#### 倉頡常用詞對照
+
+`testdata/cangjie.jsonl` 有 102 個手選雙字詞，涵蓋辦公、生活、交通和地名。用同一份清單比較一般補全和已經打過其中部分詞彙的情況。以下命令每五行取一個詞，共 20 詞，各打三次，再重播完整清單。練習詞刻意與評測詞重疊，測的是重複使用時的效果。
+
+```sh
+cases=cmd/0c-zigen-completion-eval/testdata
+train=$(mktemp)
+awk 'NR % 5 == 0 { print; print; print }' "$cases/cangjie.jsonl" > "$train"
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" "$cases/cangjie.jsonl"
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" -train "$train" "$cases/cangjie.jsonl"
+rm -f "$train"
+```
