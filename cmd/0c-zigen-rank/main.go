@@ -131,8 +131,8 @@ func main() {
 		fmt.Println(strings.Join(wild, "\n"))
 	}
 	if len(guessed) > 0 {
-		fmt.Println("\n| 文章 | 先猜字：抽樣字數 | 每字按鍵：不猜 | 每字按鍵：選猜字 | 每字按鍵：只按標示的 Tab | 打一碼就列出 | 打兩碼就列出 | 每百字標示 | 標示猜對 |")
-		fmt.Println("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+		fmt.Println("\n| 文章 | 先猜字：抽樣字數 | 完整碼 | 數字：原有候選 | 數字：加先猜字 | Tab：無衝突 | Tab：有正碼就保留 | 打一碼就列出 | 打兩碼就列出 | 每百字標示 | 標示猜對 |")
+		fmt.Println("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
 		fmt.Println(strings.Join(guessed, "\n"))
 	}
 }
@@ -230,6 +230,39 @@ func wildRow(name, shape, chars string, h hits) string {
 	return fmt.Sprintf("| %s | %s | %s | %d | %.1f%% | %.1f%% |", name, shape, chars, h.n, p(h.freq), p(h.ctx))
 }
 
+type spot struct {
+	left []rune
+	want rune
+}
+
+// 固定種子、不放回，讓每個字都有相同機會入樣。固定間距會永遠抽到等長句子的同一個位置。
+func sampleSpots(sents []string, limit int) []spot {
+	if limit <= 0 {
+		return nil
+	}
+	remaining := 0
+	for _, s := range sents {
+		remaining += utf8.RuneCountInString(s)
+	}
+	need := min(limit, remaining)
+	spots := make([]spot, 0, need)
+	rng := rand.New(rand.NewPCG(1, 3))
+	for _, s := range sents {
+		rs := []rune(s)
+		for i, r := range rs {
+			if need == remaining || rng.IntN(remaining) < need {
+				spots = append(spots, spot{rs[:i], r})
+				need--
+				if need == 0 {
+					return spots
+				}
+			}
+			remaining--
+		}
+	}
+	return spots
+}
+
 // wildcards 從 sents 平均抽最多 sample 個字，把一部分的碼換成 *，量每種打法。假設前文都打對，用最短的碼，* 至少代替一碼。
 func wildcards(t *table.Table, c *decode.Context, freq func(rune) float64, sents []string, sample int) [4]wild {
 	rare := map[rune]bool{}
@@ -239,25 +272,15 @@ func wildcards(t *table.Table, c *decode.Context, freq func(rune) float64, sents
 	for _, r := range chars[min(common, len(chars)):] {
 		rare[r] = true
 	}
-	total := 0
-	starts := make([]int, len(sents)) // 每句的第一個字是全文第幾個字
-	for i, s := range sents {
-		starts[i] = total
-		total += utf8.RuneCountInString(s)
-	}
-	step := max(1, (total+sample-1)/sample)
-	n := runtime.GOMAXPROCS(0)
+	spots := sampleSpots(sents, sample)
+	n := min(runtime.GOMAXPROCS(0), len(spots))
 	parts := make([][4]wild, n)
 	var wg sync.WaitGroup
 	for w := range n {
 		wg.Go(func() {
-			for i := w; i < len(sents); i += n {
-				want := []rune(sents[i])
-				for j, r := range want {
-					if (starts[i]+j)%step == 0 {
-						lookUp(t, c.Next(want[:j]), freq, r, rare[r], &parts[w])
-					}
-				}
+			for i := w; i < len(spots); i += n {
+				p := spots[i]
+				lookUp(t, c.Next(p.left), freq, p.want, rare[p.want], &parts[w])
 			}
 		})
 	}
@@ -295,15 +318,18 @@ func lookUp(t *table.Table, next, freq func(rune) float64, r rune, rare bool, ou
 
 // hints 是打到一半先猜字的成績。
 type hints struct {
-	n                 int
-	plain, pick, tab  int    // 按鍵數：不猜、選列出的猜字、只在有標示時按 Tab
-	codes, listed     [2]int // 打一碼、兩碼時還沒打完的字數，與其中已經列出來的
-	marks, rightMarks int    // 只按 Tab 時看到的標示，與其中猜對的
+	n                     int
+	plain, existing, pick int    // 完整碼、原有數字選字、加入先猜字後的數字選字
+	tab, reserved         int    // 只按標示的 Tab，分別假設不衝突、有正碼時一律讓給補全
+	codes, listed         [2]int // 打一碼、兩碼時還沒打完的字數，與其中已經列出來的
+	marks, rightMarks     int    // 只按 Tab 時看到的標示，與其中猜對的
 }
 
 func (h *hints) merge(o hints) {
 	h.n += o.n
 	h.plain += o.plain
+	h.existing += o.existing
+	h.reserved += o.reserved
 	h.pick += o.pick
 	h.tab += o.tab
 	for i := range h.codes {
@@ -321,32 +347,21 @@ func aheadRow(name string, h hints) string {
 		}
 		return fmt.Sprintf(format, scale*float64(x)/float64(n))
 	}
-	return fmt.Sprintf("| %s | %d | %s | %s | %s | %s | %s | %s | %s |", name, h.n,
-		per(h.plain, h.n, "%.2f", 1), per(h.pick, h.n, "%.2f", 1), per(h.tab, h.n, "%.2f", 1),
+	return fmt.Sprintf("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s |", name, h.n,
+		per(h.plain, h.n, "%.2f", 1), per(h.existing, h.n, "%.2f", 1), per(h.pick, h.n, "%.2f", 1), per(h.tab, h.n, "%.2f", 1), per(h.reserved, h.n, "%.2f", 1),
 		per(h.listed[0], h.codes[0], "%.1f%%", 100), per(h.listed[1], h.codes[1], "%.1f%%", 100),
 		per(h.marks, h.n, "%.1f", 100), per(h.rightMarks, h.marks, "%.1f%%", 100))
 }
 
 // ahead 從 sents 平均抽最多 sample 個字，量打到一半先猜字。假設前文與碼都打對、用最短的碼，要的字一出現就選。
 func ahead(t *table.Table, c *decode.Context, sents []string, sample int) hints {
-	type spot struct {
-		left []rune
-		want rune
-	}
-	var spots []spot
-	for _, s := range sents {
-		rs := []rune(s)
-		for i := range rs {
-			spots = append(spots, spot{rs[:i], rs[i]})
-		}
-	}
-	step := max(1, (len(spots)+sample-1)/sample)
-	n := runtime.GOMAXPROCS(0)
+	spots := sampleSpots(sents, sample)
+	n := min(runtime.GOMAXPROCS(0), len(spots))
 	parts := make([]hints, n)
 	var wg sync.WaitGroup
 	for w := range n {
 		wg.Go(func() {
-			for i := w * step; i < len(spots); i += n * step {
+			for i := w; i < len(spots); i += n {
 				typeAhead(t, c.Next(spots[i].left), spots[i].want, &parts[w])
 			}
 		})
@@ -359,13 +374,42 @@ func ahead(t *table.Table, c *decode.Context, sents []string, sample int) hints 
 	return all
 }
 
-// typeAhead 一碼一碼打出 r。同碼的字最多 6 個，加上猜字不超過一頁 9 個，所以選字都算一鍵。
+// 正碼、先猜字、猜錯碼依序排入預設的十個數字鍵。兩份猜測重疊時只佔一格。
+func firstPage(exact int, guesses, corrections []rune, want rune) bool {
+	slots := 10 - exact
+	for _, r := range guesses {
+		if slots <= 0 {
+			return false
+		}
+		if r == want {
+			return true
+		}
+		slots--
+	}
+	for _, r := range corrections {
+		if slots <= 0 {
+			break
+		}
+		if slices.Contains(guesses, r) {
+			continue
+		}
+		if r == want {
+			return true
+		}
+		slots--
+	}
+	return false
+}
+
+// 用正碼打到底時，空白或數字選字都算一鍵。Tab 的兩個情境都不把補全整個詞的收益歸給先猜字。
 func typeAhead(t *table.Table, next func(rune) float64, r rune, out *hints) {
 	code := t.Codes[r][0]
 	plain := len(code) + 1
-	pick, tab := plain, plain
+	existing, pick, tab, reserved := plain, plain, plain, plain
 	for n := 1; n <= len(code); n++ {
-		guesses, sure := t.Ahead(code[:n], next)
+		prefix := code[:n]
+		exact := len(t.Chars[prefix])
+		guesses, sure := t.Ahead(prefix, next)
 		at := slices.Index(guesses, r)
 		if n < len(code) && n <= len(out.codes) {
 			out.codes[n-1]++
@@ -373,8 +417,20 @@ func typeAhead(t *table.Table, next func(rune) float64, r rune, out *hints) {
 				out.listed[n-1]++
 			}
 		}
-		if at >= 0 {
-			pick = min(pick, n+1)
+		if n < len(code) {
+			var corrections []rune
+			if n > 1 && exact > 0 && (existing == plain || pick == plain) {
+				corrections = t.Guess(prefix, next)
+			}
+			if firstPage(exact, nil, corrections, r) {
+				existing = min(existing, n+1)
+			}
+			if firstPage(exact, guesses, corrections, r) {
+				pick = min(pick, n+1)
+			}
+			if sure && at == 0 && exact == 0 {
+				reserved = min(reserved, n+1)
+			}
 		}
 		if sure && tab == plain {
 			out.marks++
@@ -386,6 +442,8 @@ func typeAhead(t *table.Table, next func(rune) float64, r rune, out *hints) {
 	}
 	out.n++
 	out.plain += plain
+	out.existing += existing
+	out.reserved += reserved
 	out.pick += pick
 	out.tab += tab
 }

@@ -167,7 +167,7 @@ func TestWildcardsCountListedCharacters(t *testing.T) {
 
 func TestWildcardsSamplesAtMost(t *testing.T) {
 	tab, c, freq := realTable(t)
-	for sample, want := range map[int]int{300: 300, 299: 150, 150: 150, 100: 100} {
+	for sample, want := range map[int]int{0: 0, 400: 300, 300: 300, 299: 299, 150: 150, 100: 100} {
 		if n := wildcards(tab, c, freq, slices.Repeat([]string{"飯"}, 300), sample)[0].all.n; n != want {
 			t.Errorf("300 個字最多抽 %d 個，量了 %d 個，要 %d 個", sample, n, want)
 		}
@@ -231,19 +231,19 @@ func TestAheadCountsKeysAndMarks(t *testing.T) {
 		want       hints
 	}{
 		// a 之後「日」在 1、「甲」在 2：按 2 或 Tab 共兩鍵，不猜要五鍵。
-		{"第一碼就猜對", "甲", hints{n: times, plain: 5 * times, pick: 2 * times, tab: 2 * times,
+		{"第一碼就猜對", "甲", hints{n: times, plain: 5 * times, existing: 5 * times, reserved: 3 * times, pick: 2 * times, tab: 2 * times,
 			codes: [2]int{times, times}, listed: [2]int{times, times}, marks: times, rightMarks: times}},
 		// 「乙」排在猜字第二，數字選得到；a、ab 都標示「甲」，打完 abd 才沒有。
-		{"標示猜錯", "乙", hints{n: times, plain: 4 * times, pick: 2 * times, tab: 4 * times,
+		{"標示猜錯", "乙", hints{n: times, plain: 4 * times, existing: 4 * times, reserved: 4 * times, pick: 2 * times, tab: 4 * times,
 			codes: [2]int{times, times}, listed: [2]int{times, times}, marks: 2 * times}},
 		// a 的前三個是甲、乙、丁，沒有「戊」；af 只剩「戊」。
-		{"第二碼才列出", "戊", hints{n: times, plain: 4 * times, pick: 3 * times, tab: 3 * times,
+		{"第二碼才列出", "戊", hints{n: times, plain: 4 * times, existing: 4 * times, reserved: 3 * times, pick: 3 * times, tab: 3 * times,
 			codes: [2]int{times, times}, listed: [2]int{0, times}, marks: 2 * times, rightMarks: times}},
 		// 「丙」只有一碼，沒有猜字；接著的「乙」依前文排第一。
-		{"依前文", "丙乙", hints{n: 2 * times, plain: 6 * times, pick: 4 * times, tab: 4 * times,
+		{"依前文", "丙乙", hints{n: 2 * times, plain: 6 * times, existing: 6 * times, reserved: 5 * times, pick: 4 * times, tab: 4 * times,
 			codes: [2]int{times, times}, listed: [2]int{times, times}, marks: times, rightMarks: times}},
 		// 打 a 就是「日」，但標示的是「甲」。
-		{"碼打完時的標示也算", "日", hints{n: times, plain: 2 * times, pick: 2 * times, tab: 2 * times, marks: times}},
+		{"碼打完時的標示也算", "日", hints{n: times, plain: 2 * times, existing: 2 * times, reserved: 2 * times, pick: 2 * times, tab: 2 * times, marks: times}},
 	} {
 		t.Run(x.name, func(t *testing.T) {
 			if got := ahead(tab, c, slices.Repeat([]string{x.sent}, times), 1000); got != x.want {
@@ -255,7 +255,7 @@ func TestAheadCountsKeysAndMarks(t *testing.T) {
 
 func TestAheadSamplesAtMost(t *testing.T) {
 	tab, c := aheadTable(t)
-	for sample, want := range map[int]int{300: 300, 299: 150, 100: 100} {
+	for sample, want := range map[int]int{0: 0, 400: 300, 300: 300, 299: 299, 100: 100} {
 		if n := ahead(tab, c, slices.Repeat([]string{"甲乙丙"}, 100), sample).n; n != want {
 			t.Errorf("300 個字最多抽 %d 個，量了 %d 個，要 %d 個", sample, n, want)
 		}
@@ -263,11 +263,54 @@ func TestAheadSamplesAtMost(t *testing.T) {
 }
 
 func TestAheadRow(t *testing.T) {
-	got := aheadRow("文章", hints{n: 10, plain: 45, pick: 25, tab: 31, codes: [2]int{8, 4}, listed: [2]int{6, 3}, marks: 5, rightMarks: 4})
-	if want := "| 文章 | 10 | 4.50 | 2.50 | 3.10 | 75.0% | 75.0% | 50.0 | 80.0% |"; got != want {
+	got := aheadRow("文章", hints{n: 10, plain: 45, existing: 39, reserved: 40, pick: 25, tab: 31, codes: [2]int{8, 4}, listed: [2]int{6, 3}, marks: 5, rightMarks: 4})
+	if want := "| 文章 | 10 | 4.50 | 3.90 | 2.50 | 3.10 | 4.00 | 75.0% | 75.0% | 50.0 | 80.0% |"; got != want {
 		t.Errorf("得到 %s，要 %s", got, want)
 	}
-	if got, want := aheadRow("文章", hints{}), "| 文章 | 0 | – | – | – | – | – | – | – |"; got != want {
+	if got, want := aheadRow("文章", hints{}), "| 文章 | 0 | – | – | – | – | – | – | – | – | – |"; got != want {
 		t.Errorf("得到 %s，要 %s", got, want)
+	}
+}
+
+func TestSampleSpotsPeriodic(t *testing.T) {
+	s := slices.Repeat([]string{"日麵"}, 100)
+	a, b := sampleSpots(s, 100), sampleSpots(s, 100)
+	if len(a) != 100 || len(b) != 100 {
+		t.Fatal("沒有抽滿")
+	}
+	seen := map[rune]bool{}
+	for i, p := range a {
+		if p.want != b[i].want || (p.want == '麵' && string(p.left) != "日") {
+			t.Fatal("抽樣不可重現或遺失前文")
+		}
+		seen[p.want] = true
+	}
+	if len(seen) != 2 {
+		t.Fatal("只抽到同一欄")
+	}
+}
+
+func TestFirstPage(t *testing.T) {
+	g := []rune("甲乙丙")
+	corrections := []rune("乙丁戊")
+	if !firstPage(6, g, corrections, '丁') || firstPage(6, g, corrections, '戊') || !firstPage(6, nil, corrections, '戊') || firstPage(8, g, nil, '丙') {
+		t.Fatal("重複字或翻頁計算不符")
+	}
+}
+
+func TestAheadExistingCorrection(t *testing.T) {
+	tab, err := table.Read(strings.NewReader("ab\t日\nabc\t明\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got hints
+	typeAhead(tab, func(r rune) float64 {
+		if r == '明' {
+			return 9
+		}
+		return 1
+	}, '明', &got)
+	if got.plain != 4 || got.existing != 3 || got.pick != 2 {
+		t.Fatal(got)
 	}
 }
