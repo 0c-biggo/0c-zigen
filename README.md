@@ -2,15 +2,15 @@
 
 用字根打字的輸入法，和[靈犀注音](https://github.com/0c-biggo/0c-ime)共用引擎與外殼的程式碼，但有自己的安裝檔、更新與設定程式。可以單獨安裝，也可以兩套都裝。有倉頡、速成、行列、大易，也可以匯入嘸蝦米或其他輸入法的碼表。
 
-狀態：公開測試版 0.9.11。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
+狀態：公開測試版 0.9.12。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
 
 ## 安裝
 
 | 系統 | 下載 |
 |---|---|
-| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-windows-amd64-setup.exe) |
-| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-macos-arm64.pkg) |
-| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-macos-amd64.pkg) |
+| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.12/0c-zigen-0.9.12-windows-amd64-setup.exe) |
+| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.12/0c-zigen-0.9.12-macos-arm64.pkg) |
+| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.12/0c-zigen-0.9.12-macos-amd64.pkg) |
 | Linux（x64、ARM64；Fcitx5 或 IBus） | 在終端機執行下面這行 |
 
 ```sh
