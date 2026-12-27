@@ -2,15 +2,15 @@
 
 用字根打字的輸入法，和[靈犀注音](https://github.com/0c-biggo/0c-ime)共用引擎與外殼的程式碼，但有自己的安裝檔、更新與設定程式。可以單獨安裝，也可以兩套都裝。有倉頡、速成、行列、大易，也可以匯入嘸蝦米或其他輸入法的碼表。
 
-狀態：公開測試版 0.9.9。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
+狀態：公開測試版 0.9.11。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
 
 ## 安裝
 
 | 系統 | 下載 |
 |---|---|
-| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.9/0c-zigen-0.9.9-windows-amd64-setup.exe) |
-| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.9/0c-zigen-0.9.9-macos-arm64.pkg) |
-| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.9/0c-zigen-0.9.9-macos-amd64.pkg) |
+| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-windows-amd64-setup.exe) |
+| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-macos-arm64.pkg) |
+| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.11/0c-zigen-0.9.11-macos-amd64.pkg) |
 | Linux（x64、ARM64；Fcitx5 或 IBus） | 在終端機執行下面這行 |
 
 ```sh
@@ -34,7 +34,15 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 
 打錯碼時會列出猜測的字，不會自動送出。速成也可以改成固定的候選順序，打完兩碼就按數字選字。
 
-不做：個人學習、中英混打、神經選字。
+靈犀字根沒有中英混打和神經選字。
+
+### 中文 Tab 補全
+
+六種輸入法都預設顯示中文補全提示。看到提示時按 Tab，速成會把字補進組字區，還可以繼續修改，按 Enter 送出。其他五種輸入法按 Tab 直接送出。使用速成時，如果已把「組字時的 Tab」改成其他操作，請依提示按 → 接受補全。
+
+在「靈犀字根設定 → 我的詞彙」加入「明日科技」，用倉頡打 `ab` 看到「明」時，按 Tab 就能送出「明日科技」。六種輸入法共用一份清單，不用填字根碼。每個詞 2 到 32 個漢字，最多 200 個詞，可以拖曳排序。
+
+「選字 → 記住常用詞」預設開啟，會優先提示常用的詞，同碼字的候選順序不變。關閉後會暫停學習和使用紀錄，自己加的詞仍可補全。「我的詞彙 → 清除學習紀錄」會保留自訂詞。只想隱藏提示，可以關閉「選字 → 顯示中文補全提示」。
 
 ### 為什麼速成要整句組字
 
@@ -53,14 +61,14 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 
 ## 按鍵規則
 
-**共用**：字母是字根碼，Shift 切換英文；標點、符號選單、Emoji、簡體輸出與靈犀注音相同。忘記部分字根時用 `*` 代替，見[萬用字元](#萬用字元)。
+**共用**：字母是字根碼，Shift 切換英文；標點、符號選單、Emoji、簡體輸出與靈犀注音相同。大易按 `=` 之後，Tab 開 Emoji，Shift＋Tab 開符號。忘記部分字根時用 `*` 代替，見[萬用字元](#萬用字元)。
 
 **倉頡**
 - 最多五碼，組字區顯示字根，空白送出第一個字。
 - 碼沒有對應的字時，照樣收下按鍵，按空白列出猜測的字，不自動送出。
 - 碼有對應的字時，猜測排在正確的字後面並標示。模擬打錯一碼 20,000 次，16.6% 剛好是另一個字的碼。
 - 猜測涵蓋打錯、少打、多打一碼，以及相鄰兩碼對調。同一個模擬裡只靠字頻排序，原本的字有 82.4% 排第一、97.7% 在前五個。
-- 猜測依同一句前面的字排序，見[依前文排序](#依前文排序)。引擎已經接上，下一版開始可以用。同碼的字順序固定，不隨前文改變。
+- 猜測依同一句前面的字排序，見[依前文排序](#依前文排序)。同碼的字順序固定，不隨前文改變。
 - 還沒打完時可以先猜字，見[打到一半先猜字](#打到一半先猜字)。目前只有評測，引擎還沒接上。
 
 **速成**
@@ -86,7 +94,7 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 
 ### 萬用字元
 
-忘記部分字根時，用 `*` 代表零到多個字根。例如倉頡 `a*c` 會列出以 `a` 開頭、以 `c` 結尾的字。倉頡、行列、大易、靈米和自訂碼表都可以用，速成不支援。引擎已經接上，下一版開始可以用。
+忘記部分字根時，用 `*` 代表零到多個字根。例如倉頡 `a*c` 會列出以 `a` 開頭、以 `c` 結尾的字。倉頡、行列、大易、靈米和自訂碼表都可以用，速成不支援。
 
 - 一個碼只能有一個 `*`，不能放第一碼。還沒打字根時按 `*` 照舊輸出星號；第二個 `*` 不收。
 - 候選依同一句前面的字排序，算法同[依前文排序](#依前文排序)；拿不到前文時依字頻。最多列前 50 個。
@@ -116,6 +124,7 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 - 只猜碼以目前打的碼開頭、而且更長的漢字，不列標點與符號。排序算法同[依前文排序](#依前文排序)；拿不到前文時依字頻。第一碼就開始猜，句首也猜。
 - 猜字排在碼剛好對應的字後面，用數字選。空白與那些字原本的數字都不變，猜錯碼的字移到猜字後面。
 - 按 Tab 收下第一個猜字。它的分數超過所有以這個碼開頭的字總和的七成時，才標示 Tab。
+- 正在顯示[中文 Tab 補全](#中文-tab-補全)的提示時，Tab 照舊接受補全，猜字改用數字選。
 - 碼還沒有對應的字時，按空白照舊列出猜錯碼的字，不送出猜字。
 - 用設定開關，預設關。速成與含 `*` 的碼不猜。
 
@@ -129,6 +138,7 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 | 技術文件 | 12,879 | 4.58 | **2.51** | 3.18 | 86.6% |
 
 - 選前三個猜字少按 45–49%，只按標示的 Tab 少按 31–36%。打一碼時，要的字有 57–71% 已經列出來；打兩碼時有 89–94%。
+- 只按 Tab 的數字沒有扣掉補全先用掉 Tab 的情況。碼有對應的字時若全部讓給補全，少按約 14%。
 - 這是上限：假設前文與碼都打對，要的字一出現就選。實際上看候選也要時間，少按的比例不等於變快的比例。
 - 新聞取自 [NTREX](https://github.com/MicrosoftTranslator/NTREX)，口語短句取自 [Common Voice](https://github.com/common-voice/common-voice)，百科取自 [UD Chinese GSD](https://github.com/UniversalDependencies/UD_Chinese-GSD)，技術文件取自 `0c-ime` 的說明文件。語言模型可能看過這些文章，數字可能偏高。
 
@@ -163,3 +173,51 @@ go run ./cmd/0c-zigen-rank -ime 0c-ime-0.9.4 句子.txt
 ```
 
 句子檔是 UTF-8 純文字，可以用自己的文章。標點、英文與數字當作句子的界線。上面的數字用 0c-ime 0.9.7 的資料；評測用的文章沒有放進這個 repo。bigram 的權重 0.9 在另外分出的一組文章上選定，沒有用測試的文章調整。`0c-zigen-rank` 比較倉頡依字頻與依前文排序的成績，沿用同一個權重。萬用字元預設每篇文章最多抽 5,000 字來量，上面的表格用 `-wildcards 50000` 量全部的字。打到一半先猜字也預設最多抽 5,000 字，上面的表格用 `-ahead 20000`。
+
+### 中文 Tab 補全效果
+
+`0c-zigen-completion-eval` 在 Linux 或 macOS 透過 Unix socket 重播桌面引擎。請用靈犀字根 0.9.11 以上的引擎，0.9.10 的資料包仍可使用。評測只用暫存目錄，不連桌面服務，也不讀取日常使用的詞彙或學習紀錄。每次執行從空白紀錄開始。
+
+```sh
+# 兩個路徑分別指向待測的引擎與解開的資料包
+export ZIGEN_SERVER=/path/to/0c-zigen-server
+export ZIGEN_DATA=/path/to/data
+cases=cmd/0c-zigen-completion-eval/testdata
+
+# 一般補全，預設不學習
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" "$cases/builtin.jsonl"
+
+# 先正常輸入練習檔，評測時繼續學習
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" -train "$cases/train.jsonl" "$cases/builtin.jsonl"
+
+# 以指定的引擎跑整合測試
+go test -count=1 ./cmd/0c-zigen-completion-eval
+```
+
+案例檔為 UTF-8 JSON Lines，每一行是一個獨立輸入框，`target` 是完整送出文字，`keys` 是不用補全也能打出這段文字的按鍵。以下兩行可以直接放進同一個檔案。
+
+```jsonl
+{"kind":"cangjie","target":"謝謝","keys":["yrhhi","Space","yrhhi","Space"]}
+{"kind":"quick","target":"目前","keys":["butn","Enter"]}
+```
+
+- `kind` 支援 `quick`、`cangjie`、`array`、`dayi`、`lingmi` 和 `table`。後兩種用 `-tables 目錄` 指定匯入後的 `lingmi.bin` 或 `table.bin`。
+- 一串小寫字母、數字和符號會拆成逐鍵輸入。具名按鍵有 `Space`、`Enter`、方向鍵 `Up/Down/Left/Right`、`PageUp/PageDown` 和 `Backspace`。原始按鍵不要放 Tab。
+- `-words 詞表.txt` 指定最多 200 個自訂詞，每行 2 到 32 個漢字。單用 `-learn` 會按案例順序累積習慣。`-train 練習.jsonl` 會自動開啟學習，練習階段不接受補全也不計分。
+- 第一遍關閉提示，逐案核對完整送出文字。第二遍啟用提示，只有在提示剛好能完成整個目標而且可以省鍵時才接受。逐字輸入按 Tab，速成按 Tab 再按 Enter。兩遍都核對實際送出的文字和剩餘組字，有誤就指出檔案與行號並停止。
+- JSON 輸出分成 `total` 與 `by_kind`。`hint_accuracy` 是逐鍵看見的提示中能正好完成目標的比例，包含不省鍵的命中。`case_coverage` 是實際用補全省鍵的案例比例。`saved_keys` 是基準鍵數減實際鍵數，`saved_fraction` 是省下的比例。分母為零時回傳 0，原始筆數見 `counts`。
+
+內附案例用來驗證工具和引擎，未估計日常打字的平均表現。評測實際文章時，請把練習資料和評測資料分開，並固定同一份引擎、碼表、資料包和案例順序。
+
+#### 倉頡常用詞對照
+
+`testdata/cangjie.jsonl` 有 102 個手選雙字詞，涵蓋辦公、生活、交通和地名。用同一份清單比較一般補全和已經打過其中部分詞彙的情況。以下命令每五行取一個詞，共 20 詞，各打三次，再重播完整清單。練習詞刻意與評測詞重疊，測的是重複使用時的效果。
+
+```sh
+cases=cmd/0c-zigen-completion-eval/testdata
+train=$(mktemp)
+awk 'NR % 5 == 0 { print; print; print }' "$cases/cangjie.jsonl" > "$train"
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" "$cases/cangjie.jsonl"
+go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" -train "$train" "$cases/cangjie.jsonl"
+rm -f "$train"
+```
