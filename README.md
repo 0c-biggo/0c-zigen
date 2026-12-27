@@ -195,3 +195,9 @@ go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA
 go run ./cmd/0c-zigen-completion-eval -server "$ZIGEN_SERVER" -data "$ZIGEN_DATA" -train "$train" "$cases/cangjie.jsonl"
 rm -f "$train"
 ```
+
+## 授權
+
+本專案的自有程式碼、測試與文件採用 [GNU Affero General Public License 第 3 版（AGPL-3.0-only）](LICENSE)，另可洽談商業授權。
+
+[倉頡三代碼表](tables/README.md)沿用來源的 [MIT 授權](tables/cangjie3-plus.LICENSE)。
