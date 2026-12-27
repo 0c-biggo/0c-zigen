@@ -2,15 +2,15 @@
 
 用字根打字的輸入法，和[靈犀注音](https://github.com/0c-biggo/0c-ime)共用引擎與外殼的程式碼，但有自己的安裝檔、更新與設定程式。可以單獨安裝，也可以兩套都裝。有倉頡、速成、行列、大易，也可以匯入嘸蝦米或其他輸入法的碼表。
 
-狀態：公開測試版 0.9.9。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
+狀態：公開測試版 0.9.10。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
 
 ## 安裝
 
 | 系統 | 下載 |
 |---|---|
-| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.9/0c-zigen-0.9.9-windows-amd64-setup.exe) |
-| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.9/0c-zigen-0.9.9-macos-arm64.pkg) |
-| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.9/0c-zigen-0.9.9-macos-amd64.pkg) |
+| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.10/0c-zigen-0.9.10-windows-amd64-setup.exe) |
+| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.10/0c-zigen-0.9.10-macos-arm64.pkg) |
+| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.10/0c-zigen-0.9.10-macos-amd64.pkg) |
 | Linux（x64、ARM64；Fcitx5 或 IBus） | 在終端機執行下面這行 |
 
 ```sh
@@ -53,14 +53,14 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 
 ## 按鍵規則
 
-**共用**：字母是字根碼，Shift 切換英文；標點、符號選單、Emoji、簡體輸出與靈犀注音相同。忘記部分字根時用 `*` 代替，見[萬用字元](#萬用字元)。
+**共用**：字母是字根碼，Shift 切換英文；標點、符號選單、Emoji、簡體輸出與靈犀注音相同。大易按 `=` 之後，Tab 開 Emoji，Shift＋Tab 開符號。忘記部分字根時用 `*` 代替，見[萬用字元](#萬用字元)。
 
 **倉頡**
 - 最多五碼，組字區顯示字根，空白送出第一個字。
 - 碼沒有對應的字時，照樣收下按鍵，按空白列出猜測的字，不自動送出。
 - 碼有對應的字時，猜測排在正確的字後面並標示。模擬打錯一碼 20,000 次，16.6% 剛好是另一個字的碼。
 - 猜測涵蓋打錯、少打、多打一碼，以及相鄰兩碼對調。同一個模擬裡只靠字頻排序，原本的字有 82.4% 排第一、97.7% 在前五個。
-- 猜測依同一句前面的字排序，見[依前文排序](#依前文排序)。引擎已經接上，下一版開始可以用。同碼的字順序固定，不隨前文改變。
+- 猜測依同一句前面的字排序，見[依前文排序](#依前文排序)。同碼的字順序固定，不隨前文改變。
 
 **速成**
 - 打滿兩碼就收成一個字；只有一碼的字按空白收。
@@ -85,7 +85,7 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 
 ### 萬用字元
 
-忘記部分字根時，用 `*` 代表零到多個字根。例如倉頡 `a*c` 會列出以 `a` 開頭、以 `c` 結尾的字。倉頡、行列、大易、靈米和自訂碼表都可以用，速成不支援。引擎已經接上，下一版開始可以用。
+忘記部分字根時，用 `*` 代表零到多個字根。例如倉頡 `a*c` 會列出以 `a` 開頭、以 `c` 結尾的字。倉頡、行列、大易、靈米和自訂碼表都可以用，速成不支援。
 
 - 一個碼只能有一個 `*`，不能放第一碼。還沒打字根時按 `*` 照舊輸出星號；第二個 `*` 不收。
 - 候選依同一句前面的字排序，算法同[依前文排序](#依前文排序)；拿不到前文時依字頻。最多列前 50 個。
