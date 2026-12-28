@@ -2,22 +2,22 @@
 
 用字根打字的輸入法，和[靈犀注音](https://github.com/0c-biggo/0c-ime)共用引擎與外殼的程式碼，但有自己的安裝檔、更新與設定程式。可以單獨安裝，也可以兩套都裝。有倉頡、速成、行列、大易，也可以匯入嘸蝦米或其他輸入法的碼表。
 
-狀態：公開測試版 0.9.12。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
+狀態：公開測試版 0.9.13。遇到問題或有建議，請開 [Issue](https://github.com/0c-biggo/0c-zigen/issues)。
 
 ## 安裝
 
 | 系統 | 下載 |
 |---|---|
-| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.12/0c-zigen-0.9.12-windows-amd64-setup.exe) |
-| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.12/0c-zigen-0.9.12-macos-arm64.pkg) |
-| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.12/0c-zigen-0.9.12-macos-amd64.pkg) |
+| Windows 10、11（x64） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.13/0c-zigen-0.9.13-windows-amd64-setup.exe) |
+| macOS 13 以上（Apple 晶片） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.13/0c-zigen-0.9.13-macos-arm64.pkg) |
+| macOS 13 以上（Intel） | [安裝程式](https://s3.biggo.com/0c-releases/releases/zigen/0.9.13/0c-zigen-0.9.13-macos-amd64.pkg) |
 | Linux（x64、ARM64；Fcitx5 或 IBus） | 在終端機執行下面這行 |
 
 ```sh
 curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 ```
 
-裝好後開啟「靈犀字根設定」，在「總覽」選要用的輸入法按「加入」，再切換到它就能打字。macOS 第一次加入時會詢問兩次，兩次都按「允許」。
+裝好後開啟「靈犀字根設定」，在「總覽」選要用的輸入法按「加入」，再切換到它就能打字。大易首次使用請按「下載並加入」，下載後可離線使用。macOS 第一次加入時會詢問兩次，兩次都按「允許」。
 
 之後會自動更新。更新紀錄與所有檔案在 [Releases](https://github.com/0c-biggo/0c-zigen/releases)。
 
@@ -149,7 +149,7 @@ curl -fsSL https://s3.biggo.com/0c-releases/feeds/zigen-install.sh | sh
 | `0c-ime` | 兩套共用的程式碼：引擎、各平台外殼、設定程式、安裝與更新。用不同的建置選項產出靈犀注音與靈犀字根 |
 | `0c-zigen` | 碼表、轉檔與檢查工具、評測、規劃與問題回報 |
 
-這裡放倉頡三代的碼表；倉頡五代、行列與大易的在 `0c-ime` 的 `data/zigen`，打包時一起編成資料包。引擎讀資料包，不把碼表寫死在程式裡。
+這裡提供倉頡三代碼表。安裝檔內含倉頡三代、五代和行列的碼表。大易碼表由使用者按需下載，從 0.9.9 到 0.9.12 升級時會沿用驗證通過的舊碼表。
 
 引擎和靈犀注音共用同一套組字程式：一格可以放注音，也可以放字根碼，查詞、整句解碼、選定與回頭改字都不另寫。字根專屬的收碼規則放在自己的檔案。
 
